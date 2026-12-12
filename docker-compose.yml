@@ -1,0 +1,48 @@
+services:
+  vault-a-db:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: traksha_identity
+      POSTGRES_USER: traksha
+      POSTGRES_PASSWORD: ${VAULT_A_DB_PASSWORD:-traksha_vault_a_local_only}
+    ports:
+      - "127.0.0.1:5433:5432"
+    volumes:
+      - vault_a_data:/var/lib/postgresql/data
+      - ./db-migrations/vault-a-identity:/docker-entrypoint-initdb.d:ro
+    networks:
+      - vault_a_network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U traksha -d traksha_identity"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  vault-b-db:
+    image: postgis/postgis:16-3.5
+    environment:
+      POSTGRES_DB: traksha_commercial
+      POSTGRES_USER: traksha
+      POSTGRES_PASSWORD: ${VAULT_B_DB_PASSWORD:-traksha_vault_b_local_only}
+    ports:
+      - "127.0.0.1:5434:5432"
+    volumes:
+      - vault_b_data:/var/lib/postgresql/data
+      - ./db-migrations/vault-b-commercial:/docker-entrypoint-initdb.d:ro
+    networks:
+      - vault_b_network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U traksha -d traksha_commercial"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+volumes:
+  vault_a_data:
+  vault_b_data:
+
+networks:
+  vault_a_network:
+    internal: true
+  vault_b_network:
+    internal: true

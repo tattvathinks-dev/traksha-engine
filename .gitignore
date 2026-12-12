@@ -1,0 +1,8 @@
+﻿backend-go/*.exe
+.env
+local.properties
+.gradle/
+build/
+app/build/
+.idea/
+*.iml
